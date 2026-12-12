@@ -167,7 +167,7 @@
             {
                 title: "Cubemap 全景生成器",
                 description: "上传六面图像，生成并预览 360° VR 全景图片。",
-                href: "./js/1688vr/1688vr-workflow.html",
+                href: "./html/1688vr/",
             },
         ];
 
@@ -187,6 +187,7 @@
                 const card = document.createElement("a");
                 card.className = "tool-card";
                 card.href = tool.href;
+                card.target = "_blank";
 
                 const title = document.createElement("h2");
                 title.textContent = tool.title;
