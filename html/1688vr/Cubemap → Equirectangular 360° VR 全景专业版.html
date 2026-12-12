@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cubemap → Equirectangular 360° VR 全景 专业版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background: #0a0a12;
+            color: #e0e0e0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 95vw;
+            max-width: 1600px;
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #4cc9f0, #72efdd);
+            background-clip: text;
+            color: transparent;
+            user-select: none !important;
+        }
+
+        .tips {
+            text-align: center;
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: #141425;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+
+        .batch-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* 图片上传区域横向排列 */
+        .images-upload-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .image-upload-item {
+            flex: 1;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .image-upload-label {
+            font-weight: 600;
+            color: #72efdd;
+            font-size: 14px;
+        }
+
+        /* 美化的上传按钮样式 */
+        .custom-file-upload {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 12px;
+            background: linear-gradient(90deg, #202035, #2a2a40);
+            border: 1px solid #4cc9f0;
+            border-radius: 8px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .upload-btn:hover {
+            background: linear-gradient(90deg, #2a2a40, #353550);
+            border-color: #72efdd;
+            color: #72efdd;
+            transform: translateY(-2px);
+        }
+
+        .upload-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+
+        .face-select {
+            width: 100%;
+            padding: 8px 10px;
+            background: #202035;
+            color: #fff;
+            border: 1px solid #4cc9f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .face-select:focus {
+            outline: none;
+            border-color: #72efdd;
+        }
+
+        .rotate-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .rotate-label {
+            min-width: 70px;
+            font-weight: 600;
+        }
+
+        input[type='range'] {
+            width: 120px;
+        }
+
+        .value {
+            color: #72efdd;
+            width: 36px;
+            text-align: right;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            background: linear-gradient(90deg, #4361ee, #3a0ca3);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(90deg, #4867f2, #4210b8);
+            transform: translateY(-2px);
+        }
+
+        .action-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        canvas {
+            width: 100%;
+            height: 70vh;
+            background: #000;
+            border-radius: 12px;
+        }
+
+        .preview-frame {
+            width: 100%;
+            height: 70vh;
+            overflow: hidden;
+            background: #000;
+            border-radius: 12px;
+        }
+
+        .preview-frame canvas,
+        .preview-frame img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .preview-frame[hidden] {
+            display: none;
+        }
+
+        .quality-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quality-control input[type='range'] {
+            width: 120px;
+        }
+
+        .btn.selected {
+            background: linear-gradient(90deg, #0b8f91, #087e69);
+            box-shadow: 0 0 0 1px #72efdd;
+        }
+
+        #image_holder {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            place-items: center;
+        }
+
+        #image_prev {
+            max-width: 90%;
+            max-height: 90%;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="title">🧊 Cubemap → Equirectangular 360° VR 全景</h1>
+        <p class="tips">
+            ✅ 无错位 ✅ 等距投影 ✅ 自定义映射 ✅ 90°旋转 ✅ WebGL 专业渲染 ✅ 批量上传
+        </p>
+
+        <div class="panel">
+            <!-- 批量上传按钮 -->
+            <div class="batch-row">
+                <button class="btn" onclick="batchUpload()">批量上传6张图 (u/d/l/r/f/b)</button>
+                <input type="file" id="batchInput" accept="image/*" multiple style="display: none" />
+            </div>
+
+            <!-- 图片上传区域 - 横向排列 -->
+            <div class="images-upload-container">
+                <!-- 图像1 -->
+                <div class="image-upload-item">
+                    <label class="image-upload-label">图像 1</label>
+                    <select class="face-select">
+                        <option value="up">上 UP</option>
+                        <option value="back">后 BACK</option>
+                        <option value="left">左 LEFT</option>
+                        <option value="front">前 FRONT</option>
+                        <option value="right">右 RIGHT</option>
+                        <option value="down">下 DOWN</option>
+                    </select>
+                    <div class="custom-file-upload">
+                        <input type="file" class="img-input file-input" accept="image/*" />
+                        <label class="upload-btn">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z">
+                                </path>
+                            </svg>
+                            选择图片
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 图像2 -->
+                <div class="image-upload-item">
+                    <label class="image-upload-label">图像 2</label>
+                    <select class="face-select">
+                        <option value="back">后 BACK</option>
+                        <option value="up">上 UP</option>
+                        <option value="left">左 LEFT</option>
+                        <option value="front">前 FRONT</option>
+                        <option value="right">右 RIGHT</option>
+                        <option value="down">下 DOWN</option>
+                    </select>
+                    <div class="custom-file-upload">
+                        <input type="file" class="img-input file-input" accept="image/*" />
+                        <label class="upload-btn">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z">
+                                </path>
+                            </svg>
+                            选择图片
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 图像3 -->
+                <div class="image-upload-item">
+                    <label class="image-upload-label">图像 3</label>
+                    <select class="face-select">
+                        <option value="left">左 LEFT</option>
+                        <option value="up">上 UP</option>
+                        <option value="back">后 BACK</option>
+                        <option value="front">前 FRONT</option>
+                        <option value="right">右 RIGHT</option>
+                        <option value="down">下 DOWN</option>
+                    </select>
+                    <div class="custom-file-upload">
+                        <input type="file" class="img-input file-input" accept="image/*" />
+                        <label class="upload-btn">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z">
+                                </path>
+                            </svg>
+                            选择图片
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 图像4 -->
+                <div class="image-upload-item">
+                    <label class="image-upload-label">图像 4</label>
+                    <select class="face-select">
+                        <option value="front">前 FRONT</option>
+                        <option value="up">上 UP</option>
+                        <option value="back">后 BACK</option>
+                        <option value="left">左 LEFT</option>
+                        <option value="right">右 RIGHT</option>
+                        <option value="down">下 DOWN</option>
+                    </select>
+                    <div class="custom-file-upload">
+                        <input type="file" class="img-input file-input" accept="image/*" />
+                        <label class="upload-btn">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z">
+                                </path>
+                            </svg>
+                            选择图片
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 图像5 -->
+                <div class="image-upload-item">
+                    <label class="image-upload-label">图像 5</label>
+                    <select class="face-select">
+                        <option value="right">右 RIGHT</option>
+                        <option value="up">上 UP</option>
+                        <option value="back">后 BACK</option>
+                        <option value="left">左 LEFT</option>
+                        <option value="front">前 FRONT</option>
+                        <option value="down">下 DOWN</option>
+                    </select>
+                    <div class="custom-file-upload">
+                        <input type="file" class="img-input file-input" accept="image/*" />
+                        <label class="upload-btn">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z">
+                                </path>
+                            </svg>
+                            选择图片
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 图像6 -->
+                <div class="image-upload-item">
+                    <label class="image-upload-label">图像 6</label>
+                    <select class="face-select">
+                        <option value="down">下 DOWN</option>
+                        <option value="up">上 UP</option>
+                        <option value="back">后 BACK</option>
+                        <option value="left">左 LEFT</option>
+                        <option value="front">前 FRONT</option>
+                        <option value="right">右 RIGHT</option>
+                    </select>
+                    <div class="custom-file-upload">
+                        <input type="file" class="img-input file-input" accept="image/*" />
+                        <label class="upload-btn">
+                            <svg viewBox="0 0 24 24">
+                                <path
+                                    d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z">
+                                </path>
+                            </svg>
+                            选择图片
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 旋转控制区域 -->
+            <div class="rotate-row">
+                <label class="rotate-label">旋转</label>
+                <span>上</span><input type="range" id="up_r" min="-360" max="360" step="90" value="0"
+                    oninput="updateRotTitle(this)" />
+                <span>后</span><input type="range" id="back_r" min="-360" max="360" step="90" value="0"
+                    oninput="updateRotTitle(this)" />
+                <span>左</span><input type="range" id="left_r" min="-360" max="360" step="90" value="0"
+                    oninput="updateRotTitle(this)" />
+                <span>前</span><input type="range" id="front_r" min="-360" max="360" step="90" value="0"
+                    oninput="updateRotTitle(this)" />
+                <span>右</span><input type="range" id="right_r" min="-360" max="360" step="90" value="0"
+                    oninput="updateRotTitle(this)" />
+                <span>下</span><input type="range" id="down_r" min="-360" max="360" step="90" value="0"
+                    oninput="updateRotTitle(this)" />
+            </div>
+
+            <!-- 操作按钮区域 -->
+            <div class="action-row">
+                <button class="btn" onclick="resetRot()">重置旋转</button>
+                <button class="btn" onclick="renderVR()">生成VR全景</button>
+                <button class="btn" onclick="saveVR()">下载全景图</button>
+                <button class="btn tip">状态:</button>
+                <button class="btn selected" id="show3dBtn" type="button" onclick="showPreview('3d')">
+                    3D预览
+                </button>
+                <button class="btn" id="showImageBtn" type="button" onclick="showPreview('image')">
+                    图片预览
+                </button>
+                <label for="downloadFormat">下载格式</label>
+                <select class="face-select" id="downloadFormat" style="width: auto">
+                    <option value="png">PNG</option>
+                    <option value="jpg">JPG</option>
+                </select>
+                <label class="quality-control" for="jpgQuality">
+                    质量
+                    <input type="range" id="jpgQuality" />
+                    <span class="value" id="jpgQualityValue">100</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="preview-frame" id="gl"></div>
+        <div class="preview-frame" id="panoramaPreview" hidden>
+            <canvas id="panoramaCanvas"></canvas>
+        </div>
+        <div id="image_holder">
+            <img id="image_prev" />
+        </div>
+    </div>
+
+    <!-- <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script> -->
+
+    <script src="three.min.js"></script>
+    <script src="OrbitControls.js"></script>
+
+    <script>
+        const titleEl = document.querySelector('h1.title');
+        titleEl.addEventListener('dblclick', () => {
+            // _blank = 新标签页；相对路径，和当前页面同文件夹
+            window.open('cubemap_to_panorama.html', '_blank');
+        });
+    </script>
+    <script>
+        'use strict';
+
+        const FACE_ORDER = ['up', 'down', 'left', 'right', 'front', 'back'];
+        const FACE_INDEX = Object.fromEntries(FACE_ORDER.map((face, index) => [face, index]));
+        const MIN_JPG_QUALITY = 80; // jpg 最小图片质量, png不受约束
+        const MAX_JPG_QUALITY = 100; // jpg 最小图片质量, png不受约束
+        const SETTINGS_KEY = 'cubemap-panorama-download-settings';
+        const rendererHost = document.getElementById('gl');
+        const panoramaCanvas = document.getElementById('panoramaCanvas');
+        const panoramaContext = panoramaCanvas.getContext('2d');
+        const statusButton = document.querySelector('.tip');
+        const formatSelect = document.getElementById('downloadFormat');
+        const qualityInput = document.getElementById('jpgQuality');
+        const qualityValue = document.getElementById('jpgQualityValue');
+        let imageInputs = Array.from(document.querySelectorAll('.img-input'));
+        let faceSelects = Array.from(document.querySelectorAll('.face-select')).slice(0, 6);
+
+        let renderer;
+        let controls;
+        let currentPreviewTexture;
+        let panoramaReady = false;
+        let isGenerating = false;
+        let setPreviewTexture;
+        let rotationRenderTimer;
+        let animationFrameId;
+        let previewSphere;
+        let previewScene;
+        let previewCamera;
+
+        function arrangeFaceControls() {
+            const labels = {
+                up: '上 UP',
+                down: '下 DOWN',
+                left: '左 LEFT',
+                right: '右 RIGHT',
+                front: '前 FRONT',
+                back: '后 BACK',
+            };
+            const uploadContainer = document.querySelector('.images-upload-container');
+            const items = Array.from(uploadContainer.querySelectorAll('.image-upload-item'));
+            items.sort(
+                (a, b) =>
+                    FACE_INDEX[a.querySelector('.face-select').value] -
+                    FACE_INDEX[b.querySelector('.face-select').value],
+            );
+            items.forEach((item, index) => {
+                item.querySelector('.image-upload-label').textContent = `图像 ${index + 1}`;
+                const select = item.querySelector('.face-select');
+                const selectedFace = select.value;
+                select.replaceChildren(
+                    ...FACE_ORDER.map((face) => new Option(labels[face], face)),
+                );
+                select.value = selectedFace;
+                uploadContainer.appendChild(item);
+            });
+            imageInputs = Array.from(uploadContainer.querySelectorAll('.img-input'));
+            faceSelects = Array.from(uploadContainer.querySelectorAll('.face-select'));
+
+            const rotateRow = document.querySelector('.rotate-row');
+            FACE_ORDER.forEach((face) => {
+                const range = document.getElementById(`${face}_r`);
+                const label = range.previousElementSibling;
+                rotateRow.append(label, range);
+            });
+        }
+
+        function setStatus(message) {
+            statusButton.textContent = message;
+        }
+
+        function readDownloadSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                const format = saved.format === 'jpg' ? 'jpg' : 'png';
+                const quality = Number.isFinite(Number(saved.quality))
+                    ? Math.min(MAX_JPG_QUALITY, Math.max(MIN_JPG_QUALITY, Number(saved.quality)))
+                    : MAX_JPG_QUALITY;
+                return { format, quality };
+            } catch (error) {
+                console.warn('读取下载设置失败，使用默认值。', error);
+                return { format: 'png', quality: MAX_JPG_QUALITY };
+            }
+        }
+
+        function saveDownloadSettings() {
+            try {
+                localStorage.setItem(
+                    SETTINGS_KEY,
+                    JSON.stringify({
+                        format: formatSelect.value,
+                        quality: Number(qualityInput.value),
+                    }),
+                );
+            } catch (error) {
+                setStatus('⚠️下载设置无法保存到本地');
+                console.error('保存下载设置失败', error);
+            }
+        }
+
+        function updateQualityControl() {
+            qualityInput.disabled = formatSelect.value === 'png';
+            qualityValue.textContent = qualityInput.value;
+        }
+
+        function showPreview(mode) {
+            const show3d = mode === '3d';
+            rendererHost.hidden = !show3d;
+            document.getElementById('panoramaPreview').hidden = show3d;
+            document.getElementById('show3dBtn').classList.toggle('selected', show3d);
+            document.getElementById('showImageBtn').classList.toggle('selected', !show3d);
+            if (show3d && renderer) {
+                resizeRenderer();
+                startPreviewAnimation();
+            } else if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            }
+        }
+
+        function resizeRenderer() {
+            if (!renderer || rendererHost.hidden) return;
+            const width = Math.max(1, rendererHost.clientWidth);
+            const height = Math.max(1, rendererHost.clientHeight);
+            renderer.setSize(width, height, false);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        }
+
+        function renderPreviewFrame() {
+            animationFrameId = null;
+            if (rendererHost.hidden || !renderer || !controls) return;
+            controls.update();
+            renderer.render(previewScene, previewCamera);
+            animationFrameId = requestAnimationFrame(renderPreviewFrame);
+        }
+
+        function initPreview() {
+            if (!window.THREE || !THREE.OrbitControls) {
+                throw new Error('Three.js 或 OrbitControls 加载失败，请检查网络连接。');
+            }
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            rendererHost.appendChild(renderer.domElement);
+            previewScene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+            camera.aspect = rendererHost.clientWidth / Math.max(1, rendererHost.clientHeight);
+            camera.updateProjectionMatrix();
+            camera.position.set(0, 0, 0.1);
+            previewCamera = camera;
+            const sphere = new THREE.Mesh(
+                new THREE.SphereGeometry(500, 64, 40),
+                new THREE.ShaderMaterial({
+                    uniforms: { uPanorama: { value: null } },
+                    vertexShader: `
+                        varying vec3 vDirection;
+                        void main() {
+                            vDirection = position;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                        }
+                    `,
+                    fragmentShader: `
+                        uniform sampler2D uPanorama;
+                        varying vec3 vDirection;
+                        void main() {
+                            vec3 direction = normalize(vDirection);
+                            float longitude = atan(direction.x, direction.z);
+                            float latitude = asin(clamp(direction.y, -1.0, 1.0));
+                            vec2 uv = vec2(
+                                longitude / 6.28318530718 + 0.5,
+                                0.5 - latitude / 3.14159265359
+                            );
+                            gl_FragColor = texture2D(uPanorama, uv);
+                        }
+                    `,
+                    side: THREE.BackSide,
+                    toneMapped: false,
+                }),
+            );
+            previewSphere = sphere;
+            previewScene.add(sphere);
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enablePan = false;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.5;
+            controls.enableDamping = true;
+
+            window.addEventListener('resize', () => {
+                camera.aspect = rendererHost.clientWidth / Math.max(1, rendererHost.clientHeight);
+                camera.updateProjectionMatrix();
+                resizeRenderer();
+            });
+            resizeRenderer();
+            startPreviewAnimation();
+
+            return () => {
+                const previousTexture = currentPreviewTexture;
+                const panoramaTexture = new THREE.CanvasTexture(panoramaCanvas);
+                panoramaTexture.encoding = THREE.sRGBEncoding;
+                // The static panorama's top row must remain at texture v=0.
+                panoramaTexture.flipY = false;
+                panoramaTexture.generateMipmaps = false;
+                panoramaTexture.minFilter = THREE.LinearFilter;
+                panoramaTexture.magFilter = THREE.LinearFilter;
+                panoramaTexture.wrapS = THREE.RepeatWrapping;
+                sphere.material.uniforms.uPanorama.value = panoramaTexture;
+                sphere.material.needsUpdate = true;
+                currentPreviewTexture = panoramaTexture;
+                if (previousTexture) previousTexture.dispose();
+            };
+        }
+
+        function startPreviewAnimation() {
+            if (!animationFrameId && renderer && controls && !rendererHost.hidden) {
+                animationFrameId = requestAnimationFrame(renderPreviewFrame);
+            }
+        }
+
+        function loadRotatedFace(file, degrees) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const image = new Image();
+                image.onload = () => {
+                    URL.revokeObjectURL(url);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = image.naturalWidth;
+                    canvas.height = image.naturalHeight;
+                    const context = canvas.getContext('2d');
+                    context.translate(canvas.width / 2, canvas.height / 2);
+                    context.rotate((Number(degrees) * Math.PI) / 180);
+                    context.drawImage(image, -canvas.width / 2, -canvas.height / 2);
+                    image.src = '';
+                    resolve(canvas);
+                };
+                image.onerror = (error) => {
+                    URL.revokeObjectURL(url);
+                    reject(error);
+                };
+                image.src = url;
+            });
+        }
+
+        function createPanorama(texture, width, height) {
+            const scene = new THREE.Scene();
+            const camera = new THREE.OrthographicCamera(-1, 1, 0.5, -0.5, 0, 10);
+            camera.position.z = 1;
+            const material = new THREE.ShaderMaterial({
+                uniforms: { uCube: { value: texture } },
+                vertexShader: `
+                        varying vec2 vUv;
+                        void main() {
+                            vUv = uv;
+                            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                        }
+                    `,
+                fragmentShader: `
+                        uniform samplerCube uCube;
+                        varying vec2 vUv;
+                        void main() {
+                            float longitude = (vUv.x - 0.5) * 6.28318530718;
+                            float latitude = (vUv.y - 0.5) * 3.14159265359;
+                            vec3 direction = vec3(
+                                cos(latitude) * sin(longitude),
+                                sin(latitude),
+                                cos(latitude) * cos(longitude)
+                            );
+                            gl_FragColor = textureCube(uCube, direction);
+                            #include <tonemapping_fragment>
+                            #include <encodings_fragment>
+                        }
+                    `,
+                toneMapped: false,
+            });
+            const geometry = new THREE.PlaneBufferGeometry(2, 1);
+            scene.add(new THREE.Mesh(geometry, material));
+            const target = new THREE.WebGLRenderTarget(width, height, {
+                format: THREE.RGBAFormat,
+                type: THREE.UnsignedByteType,
+                minFilter: THREE.LinearFilter,
+                magFilter: THREE.LinearFilter,
+                generateMipmaps: false,
+                depthBuffer: false,
+                stencilBuffer: false,
+            });
+            target.texture.encoding = THREE.sRGBEncoding;
+            const pixels = new Uint8Array(width * height * 4);
+            try {
+                renderer.setRenderTarget(target);
+                renderer.render(scene, camera);
+                renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+            } finally {
+                renderer.setRenderTarget(null);
+                target.dispose();
+                geometry.dispose();
+                material.dispose();
+            }
+
+            panoramaCanvas.width = width;
+            panoramaCanvas.height = height;
+            const imageData = panoramaContext.createImageData(width, height);
+            const rowBytes = width * 4;
+            for (let row = 0; row < height; row++) {
+                const source = (height - row - 1) * rowBytes;
+                imageData.data.set(pixels.subarray(source, source + rowBytes), row * rowBytes);
+            }
+            panoramaContext.putImageData(imageData, 0, 0);
+            panoramaReady = true;
+        }
+
+        async function renderVR() {
+            if (isGenerating) return;
+            const slots = new Array(6).fill(null);
+            imageInputs.forEach((input, index) => {
+                const file = input.files[0];
+                if (file) slots[FACE_INDEX[faceSelects[index].value]] = file;
+            });
+            if (slots.some((file) => !file)) {
+                alert('请为上、下、左、右、前、后六个面都选择图片。');
+                return;
+            }
+
+            isGenerating = true;
+            setStatus('⏳正在生成全景...');
+            let pendingTexture;
+            try {
+                const rotations = Object.fromEntries(
+                    FACE_ORDER.map((face) => [
+                        face,
+                        document.getElementById(`${face}_r`).value,
+                    ]),
+                );
+                const facesByName = await Promise.all(
+                    FACE_ORDER.map((face, index) => loadRotatedFace(slots[index], rotations[face])),
+                );
+                if (
+                    !facesByName.every(
+                        (face) =>
+                            face.width === facesByName[0].width &&
+                            face.height === facesByName[0].height,
+                    ) ||
+                    facesByName[0].width !== facesByName[0].height
+                ) {
+                    throw new Error('六张图片必须是尺寸相同的正方形。');
+                }
+
+                const cubeFaces = [
+                    facesByName[FACE_INDEX.right],
+                    facesByName[FACE_INDEX.left],
+                    facesByName[FACE_INDEX.up],
+                    facesByName[FACE_INDEX.down],
+                    facesByName[FACE_INDEX.back],
+                    facesByName[FACE_INDEX.front],
+                ];
+                const texture = new THREE.CubeTexture(cubeFaces);
+                texture.format = THREE.RGBAFormat;
+                texture.encoding = THREE.sRGBEncoding;
+                texture.minFilter = THREE.LinearMipmapLinearFilter;
+                texture.magFilter = THREE.LinearFilter;
+                texture.needsUpdate = true;
+                pendingTexture = texture;
+                createPanorama(texture, facesByName[0].width * 2, facesByName[0].height);
+                texture.image = [];
+                texture.dispose();
+                setPreviewTexture();
+                pendingTexture = null;
+                showPreview('3d');
+                setStatus('✅全景生成完成');
+            } catch (error) {
+                if (pendingTexture) {
+                    pendingTexture.image = [];
+                    pendingTexture.dispose();
+                }
+                console.error('全景生成失败', error);
+                setStatus('❌全景生成失败');
+                alert(error.message || '全景生成失败，请检查图片后重试。');
+            } finally {
+                isGenerating = false;
+            }
+        }
+
+        function resetRot() {
+            FACE_ORDER.forEach((face) => {
+                const input = document.getElementById(`${face}_r`);
+                input.value = 0;
+                updateRotTitle(input);
+            });
+        }
+
+        function updateRotTitle(input) {
+            const labels = { up: '上', back: '后', left: '左', front: '前', right: '右', down: '下' };
+            const face = input.id.replace('_r', '');
+            input.title = `${labels[face]}面旋转角度: ${input.value}°`;
+            if (!panoramaReady || imageInputs.some((fileInput) => !fileInput.files[0])) return;
+            clearTimeout(rotationRenderTimer);
+            rotationRenderTimer = setTimeout(() => {
+                if (!isGenerating) renderVR();
+            }, 250);
+        }
+
+        function batchUpload() {
+            document.getElementById('batchInput').click();
+        }
+
+        document.getElementById('batchInput').addEventListener('change', (event) => {
+            const aliases = { u: 'up', d: 'down', l: 'left', r: 'right', f: 'front', b: 'back' };
+            Array.from(event.target.files).forEach((file) => {
+                const alias = Object.keys(aliases).find((key) => file.name.toLowerCase().includes(key));
+                const fileName = file.name.toLowerCase();
+                const face =
+                    FACE_ORDER.find((candidate) => fileName.includes(candidate)) ||
+                    (alias ? aliases[alias] : null);
+                if (!face) return;
+                const index = FACE_INDEX[face];
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                imageInputs[index].files = transfer.files;
+                faceSelects[index].value = face;
+            });
+            setStatus('✅批量上传匹配完成');
+            renderVR();
+            event.target.value = '';
+        });
+
+        function releaseTemporaryResources() {
+            imageInputs.forEach((input) => {
+                input.value = '';
+            });
+            document.getElementById('batchInput').value = '';
+        }
+
+        function getLocalTimestamp(date = new Date()) {
+            const pad = (value) => String(value).padStart(2, '0');
+            return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
+        }
+
+        async function saveVR() {
+            if (!panoramaReady) {
+                alert('请先生成VR全景图再下载！');
+                return;
+            }
+            const format = formatSelect.value;
+            const mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
+            const timestamp = getLocalTimestamp();
+            const quality = format === 'jpg' ? Number(qualityInput.value) / 100 : undefined;
+            const exportBlob = (canvas) =>
+                new Promise((resolve, reject) => {
+                    canvas.toBlob(
+                        (result) =>
+                            result ? resolve(result) : reject(new Error('浏览器无法导出图片。')),
+                        mimeType,
+                        quality,
+                    );
+                });
+            const downloadBlob = (blob, fileName) => {
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            };
+            let thumbnailCanvas;
+            try {
+                downloadBlob(await exportBlob(panoramaCanvas), `${timestamp}-全景图.${format}`);
+                thumbnailCanvas = document.createElement('canvas');
+                thumbnailCanvas.width = 400;
+                thumbnailCanvas.height = 200;
+                thumbnailCanvas
+                    .getContext('2d')
+                    .drawImage(panoramaCanvas, 0, 0, thumbnailCanvas.width, thumbnailCanvas.height);
+                downloadBlob(await exportBlob(thumbnailCanvas), `${timestamp}-缩略图.${format}`);
+                releaseTemporaryResources();
+                setStatus('✅下载完成，已释放临时资源');
+            } catch (error) {
+                console.error('下载失败', error);
+                setStatus('❌下载失败');
+                alert(`下载失败：${error.message}`);
+            } finally {
+                if (thumbnailCanvas) {
+                    thumbnailCanvas.width = 0;
+                    thumbnailCanvas.height = 0;
+                }
+            }
+        }
+
+        const savedSettings = readDownloadSettings();
+        arrangeFaceControls();
+        formatSelect.value = savedSettings.format;
+        qualityInput.min = MIN_JPG_QUALITY;
+        qualityInput.max = MAX_JPG_QUALITY;
+        qualityInput.value = savedSettings.quality;
+        updateQualityControl();
+        formatSelect.addEventListener('change', () => {
+            updateQualityControl();
+            saveDownloadSettings();
+        });
+        qualityInput.addEventListener('input', () => {
+            updateQualityControl();
+            saveDownloadSettings();
+        });
+
+        try {
+            setPreviewTexture = initPreview();
+        } catch (error) {
+            console.error('预览初始化失败', error);
+            setStatus('❌预览初始化失败，请检查网络或浏览器兼容性');
+            alert(error.message);
+        }
+        window.addEventListener('beforeunload', () => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            if (controls) controls.dispose();
+            if (previewSphere) {
+                previewSphere.geometry.dispose();
+                previewSphere.material.dispose();
+            }
+            if (currentPreviewTexture) currentPreviewTexture.dispose();
+            if (renderer) renderer.dispose();
+        });
+    </script>
+</body>
+
+</html>
+<!-- End-996-40664-2026.12.12.092053 -->
