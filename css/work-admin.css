@@ -3,8 +3,8 @@
 .main .content a,
 .description *[style*="pointer"],
 .main .content *[style*="pointer"],
-.description img:not([src*="aimg8.dlssyht.cn"]),
-.main .content img:not([src*="aimg8.dlssyht.cn"]) {
+.description img:not([src*=".dlssyht.cn/"]),
+.main .content img:not([src*=".dlssyht.cn/"]) {
     color: white !important;
     padding-left: 5px !important;
     background-color: blue !important;
@@ -136,4 +136,4 @@
 }
 
 /*——————————————————————————————————————————————————汽配易购网 End——————————————————————————————————————————————————*/
-/* End-139-2026.05.09.160906 */
+/* End-139-2936-2026.12.15.123359 */
