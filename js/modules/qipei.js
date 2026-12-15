@@ -268,7 +268,7 @@ function checkProduct() {
         // C. 外链图片
         handleTip('.main img', '🖼️ 存在外链图片！', (el) => {
             const src = $(el).attr('src') || '';
-            return !src.includes('aimg8.dlssyht.cn');
+            return !src.includes('.dlssyht.cn/');
         });
     });
 }
@@ -720,7 +720,7 @@ function xiangqingtu_upload() {
 
         images.each(function () {
             var imgSrc = $(this).attr('src').trim();
-            if (imgSrc && !imgSrc.includes('aimg8.dlssyht.cn')) {
+            if (imgSrc && !imgSrc.includes('.dlssyht.cn/')) {
                 console.log(imgSrc);
                 hasInvalidImages = true;
                 // 为无效图片添加跑马灯彩条效果
@@ -880,4 +880,4 @@ export {
     xiangqingtu_upload,
     auto_city,
 };
-// End-883-30474-2026.12.15.114648
+// End-883-30466-2026.12.15.115505
