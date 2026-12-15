@@ -173,7 +173,8 @@ function checkProduct() {
     let images = $('.main img');
     for (let i = 0; i < images.length; i++) {
         let src = images.eq(i).attr('src');
-        if (!src.includes('aimg8.dlssyht.cn')) {
+        const AIMG_N_REGEX = /aimg\d+\./i;
+        if (!AIMG_N_REGEX.test(src)) {
             id = 3;
             tip += '存在外链图片！';
             break;
@@ -879,4 +880,4 @@ export {
     xiangqingtu_upload,
     auto_city,
 };
-// End-882-2026.07.14.152047
+// End-883-30474-2026.12.15.114648
