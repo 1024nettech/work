@@ -636,7 +636,7 @@ else if (url.includes("mshop/product/item")) {
         }
         if (proname === productName) {
             const configuredProperties = extractConfiguredProperties(response.responseText);
-            $("#span3").html(configuredProperties.map((property) => `${property.replace(/\*：/g, "")}<br>`).join(""));
+            $("#span3").html(configuredProperties.map((property) => `${property.replace(/\*[:：]/g, "")}<br>`).join(""));
             // 从响应文本中定位指定属性名，并读取其后紧邻的引号包裹值；缺少数据时返回 null。
             const getAttrId = (name) => {
                 let part = response.responseText.split(`"${name}"`)[2];
@@ -678,4 +678,4 @@ else if (url.includes("mshop/product/item")) {
         }
     });
 }
-// End-681-21945-2026.12.17.101002
+// End-681-21948-2026.12.17.101430
