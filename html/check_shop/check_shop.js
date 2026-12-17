@@ -671,11 +671,11 @@ else if (url.includes("mshop/product/item")) {
                 // 忽略未解析出的名称，并按栏目、一级、二级、三级的顺序组合完整分类路径。
                 let classChain = [channelName, c1, c2, c3].filter(Boolean).join('-');
 
-                $("#span2").text(`系统分类: ${classChain}`);
+                $("#span2").text(`系统分类： ${channelName}-${classChain}`);
                 $("#span1").text("查询完毕……");
             });
 
         }
     });
 }
-// End-681-21947-2026.12.17.101713
+// End-681-21962-2026.12.17.150310
