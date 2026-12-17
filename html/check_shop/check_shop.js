@@ -640,7 +640,7 @@ else if (url.includes("mshop/product/item")) {
             // 从响应文本中定位指定属性名，并读取其后紧邻的引号包裹值；缺少数据时返回 null。
             const getAttrId = (name) => {
                 let part = response.responseText.split(`"${name}"`)[2];
-                return part ? part.split(`"`)[1] : null;
+                return part ? part.split(`"`)[1].replace("*:", "") : null;
             };
 
             let bigId = getAttrId("big_id");
@@ -671,11 +671,11 @@ else if (url.includes("mshop/product/item")) {
                 // 忽略未解析出的名称，并按栏目、一级、二级、三级的顺序组合完整分类路径。
                 let classChain = [channelName, c1, c2, c3].filter(Boolean).join('-');
 
-                $("#span2").text(`系统分类: ${classChain.replace("*:", "")}`);
+                $("#span2").text(`系统分类: ${classChain}`);
                 $("#span1").text("查询完毕……");
             });
 
         }
     });
 }
-// End-681-21943-2026.12.17.100103
+// End-681-21943-2026.12.17.100458
