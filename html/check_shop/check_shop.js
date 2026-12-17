@@ -1,4 +1,5 @@
 import $ from '../../js/modules/jquery.js';
+import { set, get, del, keys } from '../../js/modules/idb-keyval.js';
 const url = location.href;
 
 // 在文档上注册按键监听；只有按下指定按键时才调用传入的处理函数。
@@ -671,11 +672,11 @@ else if (url.includes("mshop/product/item")) {
                 // 忽略未解析出的名称，并按栏目、一级、二级、三级的顺序组合完整分类路径。
                 let classChain = [channelName, c1, c2, c3].filter(Boolean).join('-');
 
-                $("#span2").text(`系统分类： ${channelName}-${classChain}`);
+                $("#span2").text(`系统分类：${classChain}`);
                 $("#span1").text("查询完毕……");
             });
 
         }
     });
 }
-// End-681-21962-2026.12.17.150310
+// End-682-22017-2026.12.17.150945
