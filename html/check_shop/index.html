@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-cn">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>检查店铺专用助手</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+            color: #dbeafe;
+            background: #071426;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            width: min(100% - 40px, 960px);
+            margin: 0 auto;
+            padding: 56px 0 72px;
+            line-height: 1.7;
+            background:
+                radial-gradient(ellipse at 12% 0%, rgb(14 116 204 / 24%), transparent 42%),
+                radial-gradient(ellipse at 100% 34%, rgb(8 145 178 / 12%), transparent 36%);
+        }
+
+        h1 {
+            margin: 0 0 38px;
+            padding: 0 0 22px;
+            border-bottom: 1px solid rgb(96 165 250 / 30%);
+            color: #f0f9ff;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-shadow: 0 0 30px rgb(56 189 248 / 22%);
+        }
+
+        h1::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 0.9em;
+            margin-right: 14px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #38bdf8, #2563eb);
+            vertical-align: -0.08em;
+            box-shadow: 0 0 18px rgb(56 189 248 / 55%);
+        }
+
+        h2 {
+            margin: 34px 0 14px;
+            padding: 10px 16px;
+            border-left: 3px solid #38bdf8;
+            border-radius: 0 8px 8px 0;
+            background: linear-gradient(90deg, rgb(14 116 204 / 22%), transparent);
+            color: #bae6fd;
+            font-size: clamp(1.1rem, 3vw, 1.35rem);
+            font-weight: 600;
+        }
+
+        ol {
+            margin: 0;
+            padding: 12px 26px 12px 54px;
+            border: 1px solid rgb(96 165 250 / 20%);
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgb(15 35 61 / 92%), rgb(9 25 45 / 92%));
+            box-shadow: 0 14px 36px rgb(0 0 0 / 18%), inset 0 1px rgb(255 255 255 / 3%);
+        }
+
+        li {
+            padding: 13px 8px;
+            border-bottom: 1px solid rgb(148 163 184 / 12%);
+            color: #cbdced;
+            font-size: 1rem;
+            line-height: 1.9;
+        }
+
+        li:last-child {
+            border-bottom: 0;
+        }
+
+        li::marker {
+            color: #38bdf8;
+            font-size: 1.05em;
+            font-weight: 700;
+        }
+
+        a,
+        a:visited {
+            border-bottom: 1px solid rgb(56 189 248 / 45%);
+            border-radius: 3px;
+            color: #7dd3fc;
+            text-decoration: none;
+            transition: color 160ms ease, border-color 160ms ease, text-shadow 160ms ease;
+        }
+
+        a:hover,
+        a:focus-visible {
+            border-color: #67e8f9;
+            color: #e0f2fe;
+            outline: none;
+            text-shadow: 0 0 12px rgb(56 189 248 / 65%);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                width: min(100% - 28px, 960px);
+                padding: 32px 0 48px;
+            }
+
+            h1 {
+                margin-bottom: 28px;
+            }
+
+            ol {
+                padding: 8px 14px 8px 40px;
+            }
+
+            li {
+                padding: 12px 4px;
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>检查店铺专用助手</h1>
+    <h2>一、准备工作</h2>
+    <ol>
+        <li>
+            登录当前店铺对应平台的管理后台
+        </li>
+        <li>
+            任意登录一个商家账号
+        </li>
+        <li>
+            安装检查店铺专用助手脚本，<a href="/work/html/check_shop/check_shop.user.js" target="_blank">点击安装</a>
+        </li>
+    </ol>
+    <h2>二、功能介绍</h2>
+    <ol>
+        <li>
+            商铺首页，导航栏自动添加显示商铺类别、认证资料
+        </li>
+        <li>
+            可在产品列表页面按 Esc 一键批量打开所有产品；在产品详情页按 Esc 一键关闭页面
+        </li>
+        <li>
+            产品详情页，自动检查：关键词、产品详情中的违禁词、超链接、非超链接小手、外链图片，存在以上内容会弹窗提示
+        </li>
+    </ol>
+</body>
+
+</html>
+<!-- End-159-4346-2026.12.17.092313 -->
