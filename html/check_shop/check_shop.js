@@ -382,158 +382,160 @@ function checkProduct() {
 
 // 添加css样式
 const css = `
-    .description a,
-    .main .content a,
-    .description *[style*="pointer"],
-    .main .content *[style*="pointer"],
-    .description img:not([src*=".dlssyht.cn/"]),
-    .main .content img:not([src*=".dlssyht.cn/"]) {
-        color: white !important;
-        padding-left: 5px !important;
-        background-color: blue !important;
-        border-left: 5px solid red !important;
-    }
+    <style>
+        .description a,
+        .main .content a,
+        .description *[style*="pointer"],
+        .main .content *[style*="pointer"],
+        .description img:not([src*=".dlssyht.cn/"]),
+        .main .content img:not([src*=".dlssyht.cn/"]) {
+            color: white !important;
+            padding-left: 5px !important;
+            background-color: blue !important;
+            border-left: 5px solid red !important;
+        }
 
-    .online-kefu {
-        top: calc(50% + 150px) !important;
-    }
+        .online-kefu {
+            top: calc(50% + 150px) !important;
+        }
 
-    #shop-info {
-        display: inline-block;
-        position: absolute;
-        font-size: 16px;
-        height: 42px;
-        line-height: 42px;
-        right: 100px;
-        color: white !important;
-    }
+        #shop-info {
+            display: inline-block;
+            position: absolute;
+            font-size: 16px;
+            height: 42px;
+            line-height: 42px;
+            right: 100px;
+            color: white !important;
+        }
 
-    #shop-cat,
-    #shop-cert {
-        margin: 9px;
-    }
+        #shop-cat,
+        #shop-cert {
+            margin: 9px;
+        }
 
-    #shop-cert a {
-        color: white !important;
-    }
+        #shop-cert a {
+            color: white !important;
+        }
 
-    #keywordx {
-        color: red;
-        display: inline-block;
-        margin-top: 10px;
-    }
+        #keywordx {
+            color: red;
+            display: inline-block;
+            margin-top: 10px;
+        }
 
-    #divx {
-        position: fixed;
-    }
+        #divx {
+            position: fixed;
+        }
 
-    #tipx {
-        position: absolute;
-        color: white;
-        height: 51px;
-        line-height: 51px;
-        background-color: green;
-        font-size: 20px;
-        width: 700px;
-        text-align: center;
-        border-radius: 0 4px 0 0;
-        display: inline-block;
-        margin: 0;
-    }
+        #tipx {
+            position: absolute;
+            color: white;
+            height: 51px;
+            line-height: 51px;
+            background-color: green;
+            font-size: 20px;
+            width: 700px;
+            text-align: center;
+            border-radius: 0 4px 0 0;
+            display: inline-block;
+            margin: 0;
+        }
 
-    /* 下面为自定义弹窗样式 */
-    .custom-alert-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.2);
-        backdrop-filter: blur(5px);
-        /* 磨砂玻璃效果 */
-        -webkit-backdrop-filter: blur(5px);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 9999;
-        opacity: 0;
-        visibility: hidden;
-        transition: all 0.3s ease;
-    }
+        /* 下面为自定义弹窗样式 */
+        .custom-alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+            /* 磨砂玻璃效果 */
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
 
-    .custom-alert-card {
-        background: rgba(255, 255, 255, 0.95);
-        width: 500px;
-        padding: 24px;
-        border-radius: 20px;
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-        transform: scale(0.8) translateY(20px);
-        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        /* 弹性入场动画 */
-        text-align: center;
-    }
+        .custom-alert-card {
+            background: rgba(255, 255, 255, 0.95);
+            width: 500px;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transform: scale(0.8) translateY(20px);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            /* 弹性入场动画 */
+            text-align: center;
+        }
 
-    /* 显示状态 */
-    .custom-alert-overlay.active {
-        opacity: 1;
-        visibility: visible;
-    }
+        /* 显示状态 */
+        .custom-alert-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
 
-    .custom-alert-overlay.active .custom-alert-card {
-        transform: scale(1) translateY(0);
-    }
+        .custom-alert-overlay.active .custom-alert-card {
+            transform: scale(1) translateY(0);
+        }
 
-    .custom-alert-title {
-        font-size: 18px;
-        font-weight: 600;
-        color: #1d1d1f;
-        margin-bottom: 8px;
-    }
+        .custom-alert-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
 
-    .custom-alert-message {
-        font-size: 14px;
-        color: #666;
-        margin-bottom: 24px;
-        line-height: 1.6;
-    }
+        .custom-alert-message {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
 
-    .custom-alert-btn {
-        background: #007AFF;
-        color: white;
-        border: none;
-        width: 100%;
-        padding: 12px;
-        border-radius: 12px;
-        font-size: 15px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: background 0.2s;
-    }
+        .custom-alert-btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
 
-    .custom-alert-btn:hover {
-        background: #0063cc;
-    }
+        .custom-alert-btn:hover {
+            background: #0063cc;
+        }
 
-    .custom-alert-btn:active {
-        transform: scale(0.98);
-    }
+        .custom-alert-btn:active {
+            transform: scale(0.98);
+        }
 
-    #auto-tip {
-        position: fixed;
-        display: none;
-        z-index: 9999;
-        pointer-events: none;
-        font-size: 20px;
-        color: #ffffff;
-        font-weight: 500;
-        white-space: nowrap;
-        padding: 5px 10px;
-        background: linear-gradient(to right, #1d4ed8, #2563eb, #3b82f6);
-        border-radius: 4px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-        transition: opacity 0.2s;
-        opacity: 0;
-    }
+        #auto-tip {
+            position: fixed;
+            display: none;
+            z-index: 9999;
+            pointer-events: none;
+            font-size: 20px;
+            color: #ffffff;
+            font-weight: 500;
+            white-space: nowrap;
+            padding: 5px 10px;
+            background: linear-gradient(to right, #1d4ed8, #2563eb, #3b82f6);
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: opacity 0.2s;
+            opacity: 0;
+        }
+    </style>
     `;
 $("body").append(css);
 
@@ -675,4 +677,4 @@ else if (url.includes("mshop/product/item")) {
         }
     });
 }
-// End-678-21330-2026.12.17.093447
+// End-680-21897-2026.12.17.094655
