@@ -595,7 +595,7 @@ else if (url.includes("mshop/product/item")) {
     let html = `
         <div id="divx">
             <span id="span1">查询中……</span><br>
-            <span id="span2">系统分类: </span><br>
+            <span id="span2">系统分类：</span><br>
             <span id="span3"></span>
         </div>
         <p id="tipx">正在检查中……</p>
@@ -678,4 +678,4 @@ else if (url.includes("mshop/product/item")) {
         }
     });
 }
-// End-681-21948-2026.12.17.101430
+// End-681-21947-2026.12.17.101713
